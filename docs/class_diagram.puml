@@ -1,0 +1,53 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Main {
+  +main(args: String[]): void
+  -interactive(): void
+  -choose(input: String, first: String, second: String): String
+  -configureLogging(): void
+}
+
+class KeyManager {
+  +generate(directory: String, alias: String): void
+  +loadPrivate(path: String, algorithm: String): PrivateKey
+  +loadPublic(path: String, algorithm: String): PublicKey
+  -save(path: Path, data: byte[]): void
+}
+
+class CryptoService {
+  +createContentKey(algorithm: String): SecretKey
+  +encrypt(plain: byte[], key: SecretKey, algorithm: String, nonce: byte[]): byte[]
+  +decrypt(ciphertext: byte[], key: SecretKey, algorithm: String, nonce: byte[]): byte[]
+  +wrapKey(key: SecretKey, recipient: PublicKey): byte[]
+  +unwrapKey(wrapped: byte[], recipient: PrivateKey, algorithm: String): SecretKey
+  +sign(data: byte[], key: PrivateKey, algorithm: String): byte[]
+  +verify(data: byte[], signature: byte[], key: PublicKey, algorithm: String): boolean
+}
+
+class TransferPacket <<record>> {
+  +writeTo(out: DataOutputStream): void
+  +readFrom(in: DataInputStream): TransferPacket
+  +signedData(): byte[]
+}
+
+class TransferClient {
+  +send(host: String, port: int, file: Path, recipient: PublicKey, signer: PrivateKey, encryption: String, signature: String): void
+}
+
+class TransferServer {
+  +listen(port: int, recipient: PrivateKey, trustedRsa: PublicKey, trustedEd: PublicKey, output: Path): void
+  +receive(in: DataInputStream, recipient: PrivateKey, trustedRsa: PublicKey, trustedEd: PublicKey, output: Path): Path
+  -handle(socket: Socket, ...): void
+  -saveNew(destination: Path, data: byte[]): void
+}
+
+Main ..> KeyManager
+Main ..> TransferClient
+Main ..> TransferServer
+TransferClient ..> CryptoService
+TransferClient ..> TransferPacket
+TransferServer ..> CryptoService
+TransferServer ..> TransferPacket
+KeyManager ..> KeyPairGenerator
+@enduml
