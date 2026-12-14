@@ -18,7 +18,15 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 16
 }
 
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    testLogging { events 'passed', 'skipped', 'failed'; exceptionFormat 'full' }
+}
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+}
 
 application { mainClass = 'ru.spbgut.securetransfer.Main' }
 
