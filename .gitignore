@@ -4,6 +4,5 @@ build/
 keys/
 received/
 *.der
+.replay/
 *.part
-.idea/
-.vscode/
