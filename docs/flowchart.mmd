@@ -1,0 +1,34 @@
+flowchart TD
+    A([Start]) --> B{Mode}
+    B -->|Key generation| C[Validate alias]
+    C --> D[Generate RSA and Ed25519 key pairs]
+    D --> E[Save private keys with restricted permissions]
+    E --> Z([Finish])
+
+    B -->|Send file| F[Validate file and size]
+    F --> G[Generate content key and nonce]
+    G --> H[Encrypt file with selected AEAD]
+    H --> I[Wrap content key with recipient RSA-OAEP]
+    I --> J[Sign metadata and ciphertext]
+    J --> K[Send packet over TCP]
+    K --> L[Shutdown client output]
+    L --> M[Wait for server ACK]
+    M --> N{ACK accepted?}
+    N -->|Yes| Z
+    N -->|No| X[Report transfer failure]
+    X --> Z
+
+    B -->|Server| O[Accept TCP connection]
+    O --> P[Read bounded packet with timeout]
+    P --> Q{Packet structure valid?}
+    Q -->|No| R[Reject packet]
+    Q -->|Yes| S[Select pre-trusted sender key]
+    S --> T{Signature valid?}
+    T -->|No| R
+    T -->|Yes| U[Check replay fingerprint]
+    U --> V[Unwrap key and decrypt]
+    V --> W[Normalize file name and save via temporary file]
+    W --> Y[Send positive ACK]
+    R --> Y2[Send negative ACK]
+    Y --> O
+    Y2 --> O
