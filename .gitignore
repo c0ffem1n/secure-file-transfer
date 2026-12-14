@@ -1,0 +1,9 @@
+.gradle/
+build/
+*.log
+keys/
+received/
+*.der
+*.part
+.idea/
+.vscode/
