@@ -1,6 +1,19 @@
 # Secure File Transfer — курсовая работа, тема №25
 
+[![Java CI](https://github.com/c0ffem1n/secure-file-transfer/actions/workflows/gradle.yml/badge.svg?branch=main)](https://github.com/c0ffem1n/secure-file-transfer/actions/workflows/gradle.yml)
+
 Клиент-серверное Java-приложение для безопасной передачи одного файла по TCP. Содержимое шифруется, ключ содержимого защищается RSA-OAEP, метаданные и шифротекст подписываются. Минимальная версия Java — **16**.
+
+## Запуск без сборки
+
+1. Откройте [Java CI](https://github.com/c0ffem1n/secure-file-transfer/actions/workflows/gradle.yml), выберите успешный запуск ветки `main` и скачайте архив `secure-file-transfer` из раздела **Artifacts**. Для скачивания войдите в GitHub.
+2. Распакуйте архив и выполните в папке с JAR:
+
+   ```bash
+   java -jar secure-file-transfer-1.0.0.jar
+   ```
+
+Откроется консольное меню: `1` — создание ключей, `2` — запуск сервера, `3` — отправка файла. Для готового JAR нужен Java 16 или новее, Gradle не нужен.
 
 ## Криптографическая схема
 
@@ -37,9 +50,11 @@ jar --create --file build/secure-file-transfer.jar --main-class ru.spbgut.secure
 
 В проверочной среде исходники скомпилированы на OpenJDK 21 с `--release 16`; major version байткода — 60. Это подтверждает совместимость с Java SE API 16, но не заменяет запуск на реальной JRE 16. Для кириллических путей в Linux требуется UTF-8 locale, например `LC_ALL=C.UTF-8`.
 
-## Быстрый запуск
+## Демонстрация в двух терминалах
 
-Сгенерируйте ключи отдельно у получателя и отправителя:
+Для демонстрации на одном компьютере используйте адрес `127.0.0.1`. Команды ниже рассчитаны на JAR из папки сборки. Если скачали готовый JAR, замените путь на `secure-file-transfer-1.0.0.jar`.
+
+Сгенерируйте ключи получателя и отправителя:
 
 ```bash
 java -jar build/libs/secure-file-transfer-1.0.0.jar keygen keys recipient
@@ -54,13 +69,13 @@ java -jar build/libs/secure-file-transfer-1.0.0.jar keygen keys sender
 java -Xmx1g -jar build/libs/secure-file-transfer-1.0.0.jar server 5050 keys/recipient-enc-private.der keys/sender-sign-rsa-public.der keys/sender-sign-ed25519-public.der received
 ```
 
-На стороне отправителя:
+Во втором терминале создайте тестовый файл `demo.txt` или подставьте путь к своему файлу:
 
 ```bash
-java -Xmx1g -jar build/libs/secure-file-transfer-1.0.0.jar send 127.0.0.1 5050 ./document.pdf keys/recipient-enc-public.der keys/sender-sign-rsa-private.der keys/sender-sign-ed25519-private.der AES_GCM ED25519
+java -Xmx1g -jar build/libs/secure-file-transfer-1.0.0.jar send 127.0.0.1 5050 ./demo.txt keys/recipient-enc-public.der keys/sender-sign-rsa-private.der keys/sender-sign-ed25519-private.der AES_GCM ED25519
 ```
 
-Поддерживаются `AES_GCM` / `CHACHA20_POLY1305` и `RSA_PSS` / `ED25519`. Без аргументов запускается интерактивное меню.
+Убедитесь, что полученный файл появился в `received/` и совпадает с исходным. Поддерживаются `AES_GCM` / `CHACHA20_POLY1305` и `RSA_PSS` / `ED25519`. Без аргументов запускается интерактивное меню.
 
 ## Ограничения безопасности
 
@@ -81,4 +96,4 @@ java -Xmx1g -jar build/libs/secure-file-transfer-1.0.0.jar send 127.0.0.1 5050 .
 
 ## Проверки
 
-В GitHub Actions настроен запуск `gradle clean test build` на JDK 21 и проверка major version 60. Локально подтверждены компиляция `--release 16` и интеграционные сценарии; JUnit/Gradle и запуск на реальной JRE 16 в локальной среде подготовки не подтверждались. Подробности и ограничения — в [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
+GitHub Actions собирает JAR на JDK 21, запускает JUnit и проверяет, что байткод соответствует Java 16. На Linux отдельно проверен запуск готового JAR на Temurin 16.0.2. Результаты, включая случаи отказа, собраны в [протоколе проверок](docs/TEST_RESULTS.md).
